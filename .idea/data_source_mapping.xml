@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/5ea5bab8-b352-4828-aae3-7b2e5cff4786/console.sql" value="5ea5bab8-b352-4828-aae3-7b2e5cff4786" />
+    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/5ea5bab8-b352-4828-aae3-7b2e5cff4786/console_1.sql" value="5ea5bab8-b352-4828-aae3-7b2e5cff4786" />
+    <file url="file://$PROJECT_DIR$/springboot/src/main/resources/mapper/iorc/BlogMapper.xml" value="5ea5bab8-b352-4828-aae3-7b2e5cff4786" />
+    <file url="file://$PROJECT_DIR$/springboot/src/main/resources/mapper/iorc/CollectMapper.xml" value="5ea5bab8-b352-4828-aae3-7b2e5cff4786" />
+    <file url="file://$PROJECT_DIR$/springboot/src/main/resources/mapper/iorc/CommentMapper.xml" value="5ea5bab8-b352-4828-aae3-7b2e5cff4786" />
+    <file url="file://$PROJECT_DIR$/springboot/src/main/resources/mapper/iorc/ProjectMapper.xml" value="5ea5bab8-b352-4828-aae3-7b2e5cff4786" />
+  </component>
+</project>
