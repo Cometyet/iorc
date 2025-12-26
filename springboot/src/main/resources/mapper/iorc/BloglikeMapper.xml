@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiem.iorc.mapper.BloglikeMapper">
+
+    <resultMap type="Bloglike" id="BloglikeResult">
+        <result property="bloglikeId"    column="bloglike_id"    />
+        <result property="blogId"    column="blog_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="title"    column="title"    />
+        <result property="nickName"    column="nick_name"    />
+    </resultMap>
+
+    <select id="selectBloglikeList" parameterType="Bloglike" resultMap="BloglikeResult">
+        select t1.bloglike_id, t1.blog_id, t1.user_id, t1.create_time,
+        b.title, u.nick_name
+        from bloglike t1
+        left join blog b on t1.blog_id = b.blog_id
+        left join sys_user u on t1.user_id = u.user_id
+        <where>
+            <if test="blogId != null  and blogId != ''"> and t1.blog_id = #{blogId}</if>
+            <if test="userId != null "> and t1.user_id = #{userId}</if>
+            <if test="title != null  and title != ''"> and b.title like concat('%', #{title}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and u.nick_name like concat('%', #{nickName}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectBloglikeByBloglikeId" parameterType="String" resultMap="BloglikeResult">
+select bloglike_id, blog_id, user_id, create_time from bloglike
+        where bloglike_id = #{bloglikeId}
+    </select>
+
+    <!--判断当前用户有没有对某个博客点过赞-->
+    <select id="selectBlogLikeByUserIdAndBlogId" resultType="java.lang.Integer">
+        select count(bloglike_id)
+        from bloglike
+        where user_id = #{userId} and blog_id = #{blogId}
+    </select>
+
+    <!--根据userId和blogId删除博客点赞-->
+    <delete id="deleteBlogLikeByBlogIdAndUserId">
+        delete
+        from bloglike
+        where user_id = #{userId} and blog_id = #{blogId};
+    </delete>
+
+    <insert id="insertBloglike" parameterType="Bloglike">
+        insert into bloglike
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bloglikeId != null">bloglike_id,</if>
+            <if test="blogId != null and blogId != ''">blog_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bloglikeId != null">#{bloglikeId},</if>
+            <if test="blogId != null and blogId != ''">#{blogId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBloglike" parameterType="Bloglike">
+        update bloglike
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="blogId != null and blogId != ''">blog_id = #{blogId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where bloglike_id = #{bloglikeId}
+    </update>
+
+    <delete id="deleteBloglikeByBloglikeId" parameterType="String">
+        delete from bloglike where bloglike_id = #{bloglikeId}
+    </delete>
+
+    <delete id="deleteBloglikeByBloglikeIds" parameterType="String">
+        delete from bloglike where bloglike_id in
+        <foreach item="bloglikeId" collection="array" open="(" separator="," close=")">
+            #{bloglikeId}
+        </foreach>
+    </delete>
+</mapper>

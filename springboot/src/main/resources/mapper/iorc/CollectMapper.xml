@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiem.iorc.mapper.CollectMapper">
+
+    <resultMap type="Collect" id="CollectResult">
+        <result property="collectId"    column="collect_id"    />
+        <result property="blogId"    column="blog_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="title"    column="title"    />
+        <result property="nickName"    column="nick_name"    />
+    </resultMap>
+
+    <!--查询当前登录用户的博客数据（去重计数，避免联表倍增）-->
+    <select id="selectBlogDataByUserId" resultType="com.xiem.iorc.domain.MyBlogData">
+        select 
+            count(distinct t1.blog_id) as blogCount,
+            count(distinct col.collect_id) as collectCount,
+            count(distinct b.bloglike_id) as bloglikeCount,
+            count(distinct c.comment_id) as commentCount,
+            u.nick_name as nickName, u.avatar
+        from blog t1
+            left join collect col on t1.blog_id = col.blog_id
+            left join bloglike b on t1.blog_id = b.blog_id
+            left join comment c on t1.blog_id = c.blog_id
+            left join sys_user u on t1.user_id = u.user_id
+        where t1.user_id = #{userId}
+    </select>
+
+    <select id="selectCollectList" parameterType="Collect" resultMap="CollectResult">
+        select c.collect_id, c.blog_id, c.user_id, c.create_time,
+        b.title, u.nick_name
+        from collect c
+        left join blog b on c.blog_id = b.blog_id
+        left join sys_user u on c.user_id = u.user_id
+        <where>
+            <if test="blogId != null  and blogId != ''"> and c.blog_id = #{blogId}</if>
+            <if test="userId != null "> and c.user_id = #{userId}</if>
+            <if test="title != null  and title != ''"> and b.title like concat('%', #{title}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and u.nick_name like concat('%', #{nickName}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectCollectByCollectId" parameterType="String" resultMap="CollectResult">
+select collect_id, blog_id, user_id, create_time from collect
+        where collect_id = #{collectId}
+    </select>
+
+    <!--根据博客ID查询某个博客被收藏的次数-->
+    <select id="selectCollectCount" resultType="java.lang.Integer">
+        select count(collect_id) as collectCount from collect where blog_id = #{blogId}
+    </select>
+
+    <!--判断当前用户有没有对某个博客收藏过-->
+    <select id="selectCollectByUserIdAndBlogId" resultType="java.lang.Integer">
+        select count(collect_id) as collectCount from collect where blog_id = #{blogId} and user_id = #{userId}
+    </select>
+
+    <!--根据userId和blogId删除博客收藏-->
+    <delete id="deleteCollectByUserIdAndBlogId">
+        delete
+        from collect
+        where user_id = #{userId} and blog_id = #{blogId}
+    </delete>
+
+    <!--批量查询收藏数-->
+    <select id="batchSelectCollectCount" resultType="java.util.Map">
+        select count(collect_id) as collectCount,
+        blog_id as blogId
+        from collect
+        where blog_id in
+        <foreach collection="blogIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        group by blog_id
+    </select>
+
+    <insert id="insertCollect" parameterType="Collect">
+        insert into collect
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="collectId != null">collect_id,</if>
+            <if test="blogId != null and blogId != ''">blog_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="collectId != null">#{collectId},</if>
+            <if test="blogId != null and blogId != ''">#{blogId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCollect" parameterType="Collect">
+        update collect
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="blogId != null and blogId != ''">blog_id = #{blogId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where collect_id = #{collectId}
+    </update>
+
+    <delete id="deleteCollectByCollectId" parameterType="String">
+        delete from collect where collect_id = #{collectId}
+    </delete>
+
+    <delete id="deleteCollectByCollectIds" parameterType="String">
+        delete from collect where collect_id in
+        <foreach item="collectId" collection="array" open="(" separator="," close=")">
+            #{collectId}
+        </foreach>
+    </delete>
+</mapper>

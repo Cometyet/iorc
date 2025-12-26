@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiem.iorc.mapper.BlogMapper">
+
+    <resultMap type="Blog" id="BlogResult">
+        <result property="blogId"    column="blog_id"    />
+        <result property="title"    column="title"    />
+        <result property="cover"    column="cover"    />
+        <result property="content"    column="content"    />
+        <result property="category"    column="category"    />
+        <result property="views"    column="views"    />
+        <result property="userId"    column="user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="blogLikeCount"    column="blogLikeCount"    />
+        <result property="collectCount"    column="collectCount"    />
+    </resultMap>
+
+    <select id="selectBlogList" parameterType="Blog" resultMap="BlogResult">
+        select t1.blog_id, t1.title, t1.cover, t1.content,
+               t1.category, t1.views, t1.user_id, t1.create_time, t2.nick_name,
+        count(t3.bloglike_id) as blogLikeCount,
+        count(t4.collect_id) as collectCount
+        from blog t1
+        left join sys_user t2 on t1.user_id = t2.user_id
+        left join bloglike t3 on t1.blog_id = t3.blog_id
+        left join collect t4 on t1.blog_id = t4.blog_id
+        <where>
+            <if test="title != null  and title != ''"> and t1.title like concat('%', #{title}, '%')</if>
+            <if test="category != null  and category != ''"> and t1.category = #{category}</if>
+            <if test="userId != null "> and t4.user_id = #{userId}</if>
+        </where>
+        group by t1.blog_id,  t1.create_time
+        order by t1.create_time desc
+    </select>
+
+    <!-- 查询当前用户自己发布的博客列表 -->
+    <select id="selectMyBlogList" parameterType="Blog" resultMap="BlogResult">
+        select t1.blog_id, t1.title, t1.cover, t1.content,
+               t1.category, t1.views, t1.user_id, t1.create_time, t2.nick_name,
+               count(t3.bloglike_id) as blogLikeCount,
+               count(t4.collect_id) as collectCount
+        from blog t1
+        left join sys_user t2 on t1.user_id = t2.user_id
+        left join bloglike t3 on t1.blog_id = t3.blog_id
+        left join collect t4 on t1.blog_id = t4.blog_id
+        <where>
+            <if test="title != null  and title != ''"> and t1.title like concat('%', #{title}, '%')</if>
+            <if test="category != null  and category != ''"> and t1.category = #{category}</if>
+            <if test="userId != null "> and t1.user_id = #{userId}</if>
+        </where>
+        group by t1.blog_id,  t1.create_time
+        order by t1.create_time desc
+    </select>
+
+    <select id="selectBlogByBlogId" parameterType="String" resultMap="BlogResult">
+        select t1.blog_id, t1.title, t1.cover, t1.content,
+               t1.category, t1.views, t1.user_id, t1.create_time, t2.nick_name,
+               (select count(*) from bloglike t3 where t3.blog_id = t1.blog_id) as blogLikeCount,
+               (select count(*) from collect t4 where t4.blog_id = t1.blog_id) as collectCount
+        from blog t1
+        left join sys_user t2 on t1.user_id = t2.user_id
+        where t1.blog_id = #{blogId}
+    </select>
+
+    <insert id="insertBlog" parameterType="Blog">
+        insert into blog
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="blogId != null">blog_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="cover != null and cover != ''">cover,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="views != null">views,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="blogId != null">#{blogId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="cover != null and cover != ''">#{cover},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="views != null">#{views},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBlog" parameterType="Blog">
+        update blog
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="cover != null and cover != ''">cover = #{cover},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="views != null">views = #{views},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where blog_id = #{blogId}
+    </update>
+
+    <delete id="deleteBlogByBlogId" parameterType="String">
+        delete from blog where blog_id = #{blogId}
+    </delete>
+
+    <delete id="deleteBlogByBlogIds" parameterType="String">
+        delete from blog where blog_id in
+        <foreach item="blogId" collection="array" open="(" separator="," close=")">
+            #{blogId}
+        </foreach>
+    </delete>
+</mapper>

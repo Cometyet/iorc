@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiem.iorc.mapper.ResourcesMapper">
+
+    <resultMap type="Resources" id="ResourcesResult">
+        <result property="resourcesId"    column="resources_id"    />
+        <result property="title"    column="title"    />
+        <result property="description"    column="description"    />
+        <result property="detailDescription"    column="detail_description"    />
+        <result property="image"    column="image"    />
+        <result property="location"    column="location"    />
+        <result property="category"    column="category"    />
+        <result property="level"    column="level"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <!--提取唯一分类字段并返回给前端-->
+    <select id="selectOnlyCategories" resultType="java.lang.String">
+        select distinct category
+        from resources
+        order by category
+    </select>
+
+    <select id="selectResourcesList" parameterType="Resources" resultMap="ResourcesResult">
+        select resources_id, title, description, detail_description, image, location, category, level, create_time from resources
+        <where>
+            <if test="title != null  and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="category != null  and category != ''"> and category like concat('%', #{category}, '%')</if>
+            <if test="level != null  and level != ''"> and level = #{level}</if>
+        </where>
+    </select>
+
+    <select id="selectResourcesByResourcesId" parameterType="String" resultMap="ResourcesResult">
+select resources_id, title, description, detail_description, image, location, category, level, create_time from resources
+        where resources_id = #{resourcesId}
+    </select>
+
+    <insert id="insertResources" parameterType="Resources">
+        insert into resources
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="resourcesId != null">resources_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="detailDescription != null and detailDescription != ''">detail_description,</if>
+            <if test="image != null and image != ''">image,</if>
+            <if test="location != null and location != ''">location,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="level != null and level != ''">level,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="resourcesId != null">#{resourcesId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="detailDescription != null and detailDescription != ''">#{detailDescription},</if>
+            <if test="image != null and image != ''">#{image},</if>
+            <if test="location != null and location != ''">#{location},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="level != null and level != ''">#{level},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateResources" parameterType="Resources">
+        update resources
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="detailDescription != null and detailDescription != ''">detail_description = #{detailDescription},</if>
+            <if test="image != null and image != ''">image = #{image},</if>
+            <if test="location != null and location != ''">location = #{location},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="level != null and level != ''">level = #{level},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where resources_id = #{resourcesId}
+    </update>
+
+    <delete id="deleteResourcesByResourcesId" parameterType="String">
+        delete from resources where resources_id = #{resourcesId}
+    </delete>
+
+    <delete id="deleteResourcesByResourcesIds" parameterType="String">
+        delete from resources where resources_id in
+        <foreach item="resourcesId" collection="array" open="(" separator="," close=")">
+            #{resourcesId}
+        </foreach>
+    </delete>
+
+    <!--查询每种项目分类各有多少个-->
+    <select id="selectCategoryChart" resultType="com.xiem.iorc.domain.vo.PieVO">
+        select category as name, count(resources_id) as value
+        from resources
+        group by category
+    </select>
+</mapper>
