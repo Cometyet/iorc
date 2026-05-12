@@ -4,22 +4,21 @@
     v-model="dialogVisible"
     v-if="dialogVisible"
     :loading="loading"
-    width="60%" 
-    showFooter 
-    esc-closable 
-    show-zoom 
-    resize>
+    width="70%"
+    showFooter
+    esc-closable
+    show-zoom
+    resize
+    transfer
+    :mask="false">
     
-    <div style="height: 69vh; overflow-y: auto;">
-      <el-card class="box-card" shadow="never" :body-style="{ padding: '10px',backgroundColor: '#bfcdda' }">
-        <!-- 博客信息 -->
-        <el-card class="box-card" shadow="hover">
-          <div class="ql-container ql-snow" style="border: 1px solid #fff">
-            <div class="ql-editor" style="font-size: 16px">
-              <div v-html="blogData.content"></div>
-            </div>
+    <div style="height: 65vh; overflow-y: auto; padding: 10px;">
+      <el-card class="box-card" shadow="hover" :body-style="{ padding: '20px' }">
+        <div class="ql-container ql-snow" style="border: 1px solid #fff">
+          <div class="ql-editor" style="font-size: 16px; line-height: 1.8;">
+            <div v-html="blogData.content"></div>
           </div>
-        </el-card>
+        </div>
       </el-card>
     </div>
     
@@ -69,5 +68,17 @@ defineExpose({
 <style scoped>
 .right-align-label {
   text-align: right;
+}
+
+/* 强制滚动条样式 */
+::v-deep .vxe-modal--wrapper .vxe-modal--body {
+  overflow-y: auto !important;
+  padding: 0 !important;
+  height: 100% !important;
+}
+
+.ql-editor {
+  min-height: 100%;
+  padding-bottom: 20px;
 }
 </style>

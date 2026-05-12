@@ -90,7 +90,12 @@
           <image-preview :src="scope.row.cover" :width="50" :height="50"/>
         </template>
       </el-table-column>
-      <el-table-column label="内容" align="center" prop="content" />
+      <el-table-column label="内容" align="center" prop="content" show-overflow-tooltip>
+        <template #default="scope">
+          {{ stripHtml(scope.row.content) }}
+        </template>
+      </el-table-column>
+
       <el-table-column label="类别" align="center" prop="category">
         <template #default="scope">
           <dict-tag :options="blog_cat" :value="scope.row.category"/>
@@ -170,6 +175,15 @@ const baseURL = import.meta.env.VITE_APP_BASE_API
 
 const { proxy } = getCurrentInstance()
 const { blog_cat } = proxy.useDict('blog_cat')
+
+// 去除HTML标签并截取部分内容(最多50个字符)
+const stripHtml = (html) => {
+  if (!html) return ''
+  const temp = document.createElement('div')
+  temp.innerHTML = html
+  const text = temp.textContent || temp.innerText || ''
+  return text.length > 50 ? text.substring(0, 50) + '...' : text
+}
 
 const blogList = ref([])
 const open = ref(false)

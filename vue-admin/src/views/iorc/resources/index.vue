@@ -80,7 +80,11 @@
       <el-table-column label="序号" align="center" type="index" :index="indexMethod" />
       <el-table-column label="项目名称" align="center" prop="title" />
       <el-table-column label="项目简介" align="center" prop="description" />
-      <el-table-column label="详细介绍" align="center" prop="detailDescription" show-overflow-tooltip/>
+      <el-table-column label="详细介绍" align="center" prop="detailDescription" show-overflow-tooltip>
+        <template #default="scope">
+          {{ stripHtml(scope.row.detailDescription) }}
+        </template>
+      </el-table-column>
       <el-table-column label="图片" align="center" prop="image" width="100">
         <template #default="scope">
           <image-preview :src="scope.row.image" :width="50" :height="50"/>
@@ -181,6 +185,7 @@ const baseURL = import.meta.env.VITE_APP_BASE_API
 
 const { proxy } = getCurrentInstance()
 
+
 const resourcesList = ref([])
 const open = ref(false)
 const loading = ref(true)
@@ -243,6 +248,14 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+
+// 去除HTML标签，只显示纯文本
+const stripHtml = (html) => {
+  if (!html) return ''
+  const temp = document.createElement('div')
+  temp.innerHTML = html
+  return temp.textContent || temp.innerText || ''
+}
 
 //点击行 获取行
 const clickRow = (row) => {

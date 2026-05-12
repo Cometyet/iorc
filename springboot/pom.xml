@@ -12,7 +12,7 @@
     <artifactId>springboot</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>xiem-easy</name>
-    <description>红色文化传承系统管理端</description>
+    <description>红色文化数字化传承系统管理端</description>
 
     <properties>
         <fast.version>1.0.0</fast.version>

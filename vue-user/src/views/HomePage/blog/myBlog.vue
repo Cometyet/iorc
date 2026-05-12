@@ -29,7 +29,7 @@
         </div>
       </div>
       <div class="user-actions">
-        <el-button type="primary" @click="">
+        <el-button type="primary" @click="addBlog">
           <el-icon><Edit /></el-icon>
           写博客
         </el-button>
@@ -86,13 +86,13 @@
                 <el-table-column label="创建人" align="center" prop="nickName"/>
                 <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                   <template #default="scope">
-                    <!--                    <el-button-->
-                    <!--                      size="mini"-->
-                    <!--                      type="text"-->
-                    <!--                      icon="el-icon-edit"-->
-                    <!--                      @click="handleUpdate(scope.row)"-->
-                    <!--                    >编辑-->
-                    <!--                    </el-button>-->
+                  <el-button
+                        size="mini"
+                        type="text"
+                        icon="el-icon-edit"
+                        @click="handleUpdate(scope.row)"
+                        >编辑
+                    </el-button>
                     <el-button
                         size="mini"
                         type="text"
@@ -124,6 +124,9 @@
     <!-- 博客详情组件 -->
     <BlogDetail ref="blogDetail" @refresh-blog-list="getList"/>
 
+    <!-- 新增或修改博客组件 -->
+    <AddOrUpdateBlog ref="addOrUpdateBlog" :blog-cat="blogCat" @ok="getList"/>
+
   </div>
 
 </template>
@@ -134,10 +137,11 @@ import {Edit} from "@element-plus/icons-vue";
 import useUserStore from "@/store/modules/user";
 import BlogDetail from "@/views/HomePage/blog/blogDetail.vue";
 import { useDict } from "@/utils/dict";
+import AddOrUpdateBlog from "@/views/HomePage/blog/AddOrUpdateBlog.vue";
 
 export default {
   name: "myBlog",
-  components: {BlogDetail, Edit},
+  components: {AddOrUpdateBlog, BlogDetail, Edit},
   dicts: ['blog_cat'],
   data() {
     return {
@@ -163,6 +167,9 @@ export default {
     this.$watch(() => dictRefs.blog_cat.value, (val) => { this.blogCat = val }, { immediate: true })
   },
   methods: {
+    addBlog() {
+      this.$refs.addOrUpdateBlog.handleAdd()
+    },
     async getList() {
       //查询当前登录用户的博客数据
       selectBlogDataByUserId().then(res => {
@@ -207,6 +214,9 @@ export default {
       } else {
         return (index + 1)
       }
+    },
+    handleUpdate(row) {
+      this.$refs.addOrUpdateBlog.handleUpdate(row)
     },
     /** 删除按钮操作 */
     handleDelete(row) {
