@@ -1,9 +1,14 @@
 package com.xiem.iorc.controller;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.xiem.iorc.service.IBloglikeService;
 import com.xiem.iorc.service.ICollectService;
+import com.xiem.system.general.utils.SensitiveWordUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -98,7 +103,19 @@ public class BlogController extends BaseController {
      */
     @PostMapping
     public AjaxResult add(@RequestBody Blog blog) {
-        return toAjax(blogService.insertBlog(blog));
+        int rows = blogService.insertBlog(blog);
+        return handleSensitiveWordCheck(blog, rows);
+    }
+
+    /**
+     * 修改博客状态 (审核/屏蔽/下架)
+     */
+    @PutMapping("/changeStatus")
+    public AjaxResult changeStatus(@RequestBody Blog blog) {
+        Blog updateBlog = new Blog();
+        updateBlog.setBlogId(blog.getBlogId());
+        updateBlog.setStatus(blog.getStatus());
+        return toAjax(blogService.updateBlog(updateBlog));
     }
 
     /**
@@ -106,7 +123,8 @@ public class BlogController extends BaseController {
      */
     @PutMapping
     public AjaxResult edit(@RequestBody Blog blog) {
-        return toAjax(blogService.updateBlog(blog));
+        int rows = blogService.updateBlog(blog);
+        return handleSensitiveWordCheck(blog, rows);
     }
 
     /**
@@ -187,6 +205,26 @@ public class BlogController extends BaseController {
     @GetMapping("/selectBlogDataByUserId")
     public AjaxResult selectBlogDataByUserId() {
         return success(collectService.selectBlogDataByUserId());
+    }
+
+    private AjaxResult handleSensitiveWordCheck(Blog blog, int rows) {
+        if (rows <= 0) {
+            return toAjax(rows);
+        }
+        if (!"1".equals(blog.getStatus())) {
+            return toAjax(rows);
+        }
+        Map<String, Object> data = new HashMap<>();
+        Set<String> titleWords = SensitiveWordUtil.getSensitiveWordSet(blog.getTitle());
+        Set<String> contentWords = SensitiveWordUtil.getSensitiveWordSet(blog.getContent());
+        List<String> words = new ArrayList<>();
+        words.addAll(titleWords);
+        words.addAll(contentWords);
+        data.put("words", words);
+        data.put("titleHighlight", SensitiveWordUtil.highlightSensitiveWord(blog.getTitle(), "【", "】"));
+        data.put("contentHighlight", SensitiveWordUtil.highlightSensitiveWord(blog.getContent(), "【", "】"));
+        data.put("status", blog.getStatus());
+        return AjaxResult.warn("内容疑似包含敏感词，已进入人工审核，审核通过后展示", data);
     }
 
 }

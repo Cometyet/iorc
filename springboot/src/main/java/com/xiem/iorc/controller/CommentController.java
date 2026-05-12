@@ -1,8 +1,12 @@
 package com.xiem.iorc.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import jakarta.servlet.http.HttpServletResponse;
+import com.xiem.system.general.utils.SensitiveWordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -90,7 +94,27 @@ public class CommentController extends BaseController {
      */
     @PostMapping
     public AjaxResult add(@RequestBody Comment comment) {
-        return toAjax(commentService.insertComment(comment));
+        int rows = commentService.insertComment(comment);
+        if (rows > 0 && "1".equals(comment.getStatus())) {
+            Map<String, Object> data = new HashMap<>();
+            Set<String> words = SensitiveWordUtil.getSensitiveWordSet(comment.getContent());
+            data.put("words", words);
+            data.put("contentHighlight", SensitiveWordUtil.highlightSensitiveWord(comment.getContent(), "【", "】"));
+            data.put("status", comment.getStatus());
+            return AjaxResult.warn("评论内容疑似包含敏感词，已进入人工审核，审核通过后展示", data);
+        }
+        return toAjax(rows);
+    }
+
+    /**
+     * 修改评论状态 (审核/屏蔽/下架)
+     */
+    @PutMapping("/changeStatus")
+    public AjaxResult changeStatus(@RequestBody Comment comment) {
+        Comment updateComment = new Comment();
+        updateComment.setCommentId(comment.getCommentId());
+        updateComment.setStatus(comment.getStatus());
+        return toAjax(commentService.updateComment(updateComment));
     }
 
     /**
@@ -98,7 +122,16 @@ public class CommentController extends BaseController {
      */
     @PutMapping
     public AjaxResult edit(@RequestBody Comment comment) {
-        return toAjax(commentService.updateComment(comment));
+        int rows = commentService.updateComment(comment);
+        if (rows > 0 && "1".equals(comment.getStatus())) {
+            Map<String, Object> data = new HashMap<>();
+            Set<String> words = SensitiveWordUtil.getSensitiveWordSet(comment.getContent());
+            data.put("words", words);
+            data.put("contentHighlight", SensitiveWordUtil.highlightSensitiveWord(comment.getContent(), "【", "】"));
+            data.put("status", comment.getStatus());
+            return AjaxResult.warn("评论内容疑似包含敏感词，已进入人工审核，审核通过后展示", data);
+        }
+        return toAjax(rows);
     }
 
     /**

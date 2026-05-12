@@ -3,7 +3,7 @@
     :title="blog.title || '博客详情'"
     v-model='dialogVisible'
     width="60%" 
-    showFooter 
+    height="85%"
     esc-closable 
     show-zoom 
     resize>
@@ -215,10 +215,21 @@ export default {
         blogId: this.blogId
       }
       addComment(form).then(res => {
-        this.content = ''
         this.loading = false
+        if (res.code === 601) {
+          const data = res.data || {}
+          const words = data.words || []
+          const highlight = data.contentHighlight || null
+          const msg = words.length > 0 ? `评论疑似包含敏感词：${words.join('、')}，已进入人工审核` : (res.msg || '评论疑似包含敏感词，已进入人工审核')
+          this.$alert(`<div style="line-height:1.8"><div>${msg}</div>${highlight ? `<div style="margin-top:8px">${highlight}</div>` : ''}</div>`, '系统提示', {
+            dangerouslyUseHTMLString: true,
+            type: 'warning'
+          })
+          return
+        }
+        this.content = ''
         this.$message.success('评论发表成功')
-        this.fetchComments();
+        this.fetchComments()
       })
     },
     //回复评论

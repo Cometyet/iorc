@@ -48,6 +48,24 @@
         <el-button
           type="success"
           plain
+          icon="CircleCheck"
+          :disabled="approveDisabled"
+          @click="handleApprove"
+        >通过</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="CircleClose"
+          :disabled="blockDisabled"
+          @click="handleBlock"
+        >屏蔽</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
           icon="Edit"
           :disabled="single"
           @click="handleUpdate"
@@ -106,6 +124,13 @@
       <el-table-column label="收藏数" align="center" prop="collectCount"/>
       <el-table-column label="评论数" align="center" prop="commentCount"/>
       <el-table-column label="创建人" align="center" prop="nickName" />
+      <el-table-column label="状态" align="center" prop="status" width="100">
+        <template #default="scope">
+          <el-tag v-if="scope.row.status === '1'" type="warning">待审核</el-tag>
+          <el-tag v-else-if="scope.row.status === '2'" type="danger">已屏蔽</el-tag>
+          <el-tag v-else type="success">正常</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
@@ -168,7 +193,7 @@
 </template>
 
 <script setup name="Blog">
-import { listBlog, getBlog, delBlog, addBlog, updateBlog } from "@/api/iorc/blog"
+import { listBlog, getBlog, delBlog, addBlog, updateBlog, changeBlogStatus } from "@/api/iorc/blog"
 import {getToken} from "@/utils/auth.js";
 import BlogDetail from "./BlogDetail.vue";
 const baseURL = import.meta.env.VITE_APP_BASE_API
@@ -195,7 +220,19 @@ const multiple = ref(true)
 const total = ref(0)
 const title = ref("")
 const selectedRow = ref(null)
+const selectedRows = ref([])
 const blogDetail = ref(null);
+const currentRow = computed(() => selectedRows.value.length === 1 ? selectedRows.value[0] : null)
+const approveDisabled = computed(() => {
+  const row = currentRow.value
+  if (!row) return true
+  return row.status === '0' || row.status == null
+})
+const blockDisabled = computed(() => {
+  const row = currentRow.value
+  if (!row) return true
+  return row.status === '2'
+})
 
 const data = reactive({
   form: {},
@@ -261,6 +298,28 @@ const getList = () => {
   })
 }
 
+const handleApprove = () => {
+  const row = currentRow.value
+  if (!row) return
+  proxy.$modal.confirm('确认将该内容设为通过并展示？').then(() => {
+    return changeBlogStatus({ blogId: row.blogId, status: '0' })
+  }).then(() => {
+    proxy.$modal.msgSuccess('操作成功')
+    getList()
+  }).catch(() => {})
+}
+
+const handleBlock = () => {
+  const row = currentRow.value
+  if (!row) return
+  proxy.$modal.confirm('确认屏蔽该内容？').then(() => {
+    return changeBlogStatus({ blogId: row.blogId, status: '2' })
+  }).then(() => {
+    proxy.$modal.msgSuccess('操作成功')
+    getList()
+  }).catch(() => {})
+}
+
 // 取消按钮
 const cancel = () => {
   open.value = false
@@ -302,6 +361,8 @@ const resetQuery = () => {
 // 多选框选中数据
 const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.blogId)
+  selectedRows.value = selection
+  selectedRow.value = selection.length === 1 ? selection[0] : null
   single.value = selection.length != 1
   multiple.value = !selection.length
 }

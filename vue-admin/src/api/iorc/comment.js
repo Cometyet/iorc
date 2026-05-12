@@ -35,6 +35,15 @@ export function updateComment(data) {
   })
 }
 
+// 修改评论状态(审核通过/屏蔽)
+export function changeCommentStatus(data) {
+  return request({
+    url: '/iorc/comment/changeStatus',
+    method: 'put',
+    data: data
+  })
+}
+
 // 删除评论
 export function delComment(commentId) {
   return request({

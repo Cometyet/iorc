@@ -45,5 +45,8 @@ public class Comment extends BaseEntity
     @Excel(name = "用户昵称")
     private String nickName;
 
+    /** 状态 (0正常 1待审核 2屏蔽/下架) */
+    @Excel(name = "状态")
+    private String status;
 
 }

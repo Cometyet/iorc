@@ -96,12 +96,40 @@ export default {
         if (valid) {
           if (this.form.blogId != null) {
             updateBlog(this.form).then(response => {
+              if (response.code === 601) {
+                const data = response.data || {}
+                const words = data.words || []
+                const titleHighlight = data.titleHighlight || null
+                const contentHighlight = data.contentHighlight || null
+                const msg = words.length > 0 ? `内容疑似包含敏感词：${words.join('、')}，已进入人工审核` : (response.msg || '内容疑似包含敏感词，已进入人工审核')
+                this.$alert(`<div style="line-height:1.8"><div>${msg}</div>${titleHighlight ? `<div style="margin-top:8px">${titleHighlight}</div>` : ''}${contentHighlight ? `<div style="margin-top:8px">${contentHighlight}</div>` : ''}</div>`, '系统提示', {
+                  dangerouslyUseHTMLString: true,
+                  type: 'warning'
+                })
+                this.open = false
+                this.$emit('ok')
+                return
+              }
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.$emit('ok')
             });
           } else {
             addBlog(this.form).then(response => {
+              if (response.code === 601) {
+                const data = response.data || {}
+                const words = data.words || []
+                const titleHighlight = data.titleHighlight || null
+                const contentHighlight = data.contentHighlight || null
+                const msg = words.length > 0 ? `内容疑似包含敏感词：${words.join('、')}，已进入人工审核` : (response.msg || '内容疑似包含敏感词，已进入人工审核')
+                this.$alert(`<div style="line-height:1.8"><div>${msg}</div>${titleHighlight ? `<div style="margin-top:8px">${titleHighlight}</div>` : ''}${contentHighlight ? `<div style="margin-top:8px">${contentHighlight}</div>` : ''}</div>`, '系统提示', {
+                  dangerouslyUseHTMLString: true,
+                  type: 'warning'
+                })
+                this.open = false
+                this.$emit('ok')
+                return
+              }
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.$emit('ok')

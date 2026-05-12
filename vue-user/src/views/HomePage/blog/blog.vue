@@ -102,6 +102,7 @@ export default {
         pageNum: 1,
         pageSize: 5,
         title: null,
+        status: '0',
       },
       blogList: [], //博客列表数据
       loading: false, //是否正在加载

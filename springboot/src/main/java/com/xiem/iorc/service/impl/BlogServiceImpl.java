@@ -18,6 +18,8 @@ import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.util.CollectionUtils;
 
+import com.xiem.system.general.utils.SensitiveWordUtil;
+
 import static com.xiem.system.general.utils.SecurityUtils.getUserId;
 
 /**
@@ -115,6 +117,14 @@ public class BlogServiceImpl implements IBlogService
     @Override
     public int insertBlog(Blog blog)
     {
+        // 敏感词过滤
+        if (SensitiveWordUtil.containsSensitiveWord(blog.getTitle()) || SensitiveWordUtil.containsSensitiveWord(blog.getContent())) {
+            // 包含敏感词自动转为屏蔽/待审核状态
+            blog.setStatus("1");
+        } else {
+            blog.setStatus("0");
+        }
+
         blog.setCreateTime(DateUtils.getNowDate());
         blog.setBlogId(IdUtils.fastSimpleUUID());
         blog.setUserId(getUserId());
@@ -165,6 +175,10 @@ public class BlogServiceImpl implements IBlogService
     @Override
     public int updateBlog(Blog blog)
     {
+        // 敏感词过滤
+        if (SensitiveWordUtil.containsSensitiveWord(blog.getTitle()) || SensitiveWordUtil.containsSensitiveWord(blog.getContent())) {
+            blog.setStatus("1");
+        }
         return blogMapper.updateBlog(blog);
     }
 

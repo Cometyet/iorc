@@ -98,8 +98,7 @@ service.interceptors.response.use(res => {
       ElMessage({ message: msg, type: 'error' })
       return Promise.reject(new Error(msg))
     } else if (code === 601) {
-      ElMessage({ message: msg, type: 'warning' })
-      return Promise.reject(new Error(msg))
+      return Promise.resolve(res.data)
     } else if (code !== 200) {
       ElNotification.error({ title: msg })
       return Promise.reject('error')

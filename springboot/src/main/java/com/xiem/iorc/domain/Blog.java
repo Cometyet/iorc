@@ -68,4 +68,10 @@ public class Blog extends BaseEntity
      */
     @Excel(name = "评论数")
     private int commentCount;
+
+    /**
+     * 状态 (0正常 1待审核 2屏蔽/下架)
+     */
+    @Excel(name = "状态")
+    private String status;
 }

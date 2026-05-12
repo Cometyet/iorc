@@ -60,7 +60,7 @@
             <div class="article-list">
               <el-table ref="table" highlight-current-row
                         :header-cell-style="{background:'#d0cece',color:'#000000',fontWeight:'bold'}"
-                        height="300" class="fixedTableTwo" v-loading="loading" :data="myBlogList">
+                        v-loading="loading" :data="myBlogList">
                 <el-table-column label="序号" align="center" type="index" :index="indexMethod"/>
                 <el-table-column show-overflow-tooltip label="标题" align="center" prop="title">
                   <template #default="scope">
@@ -84,6 +84,13 @@
                 <el-table-column label="收藏数" align="center" prop="collectCount"/>
                 <el-table-column label="评论数" align="center" prop="commentCount"/>
                 <el-table-column label="创建人" align="center" prop="nickName"/>
+                <el-table-column label="状态" align="center" prop="status" width="100">
+                  <template #default="scope">
+                    <el-tag v-if="scope.row.status === '1'" type="warning">待审核</el-tag>
+                    <el-tag v-else-if="scope.row.status === '2'" type="danger">已屏蔽</el-tag>
+                    <el-tag v-else type="success">正常</el-tag>
+                  </template>
+                </el-table-column>
                 <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                   <template #default="scope">
                   <el-button

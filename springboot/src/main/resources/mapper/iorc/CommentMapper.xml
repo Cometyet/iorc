@@ -12,10 +12,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="createTime"    column="create_time"    />
         <result property="avatar"    column="avatar"    />
         <result property="nickName"    column="nick_name"    />
+        <result property="status"      column="status"       />
     </resultMap>
 
     <select id="selectCommentList" parameterType="Comment" resultMap="CommentResult">
-        select c.comment_id, c.content, c.blog_id, c.user_id, c.create_time,
+        select c.comment_id, c.content, c.blog_id, c.user_id, c.create_time, c.status,
                b.title, u.nick_name
         from comment c
         left join blog b on c.blog_id = b.blog_id
@@ -25,11 +26,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="userId != null "> and c.user_id = #{userId}</if>
             <if test="title != null  and title != ''"> and b.title like concat('%', #{title}, '%')</if>
             <if test="nickName != null  and nickName != ''"> and u.nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="status != null  and status != ''"> and c.status = #{status}</if>
         </where>
     </select>
 
     <select id="selectCommentByCommentId" parameterType="String" resultMap="CommentResult">
-select comment_id, content, blog_id, user_id, create_time from comment
+select comment_id, content, blog_id, user_id, create_time, status from comment
         where comment_id = #{commentId}
     </select>
 
@@ -42,16 +44,17 @@ select comment_id, content, blog_id, user_id, create_time from comment
         <foreach collection="blogIds" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
+        and (status is null or status = '0')
         group by blog_id
     </select>
 
     <!--根据博客ID获取评论列表-->
     <select id="selectCommentByBlogId" parameterType="String" resultMap="CommentResult">
-        select t1.comment_id, t1.content, t1.blog_id, t1.user_id, t1.create_time,
+        select t1.comment_id, t1.content, t1.blog_id, t1.user_id, t1.create_time, t1.status,
                u.nick_name, u.avatar
         from comment t1
                  left join sys_user u on t1.user_id = u.user_id
-        where t1.blog_id = #{blogId}
+        where t1.blog_id = #{blogId} and (t1.status is null or t1.status = '0')
     </select>
 
     <insert id="insertComment" parameterType="Comment">
@@ -62,6 +65,7 @@ select comment_id, content, blog_id, user_id, create_time from comment
             <if test="blogId != null and blogId != ''">blog_id,</if>
             <if test="userId != null">user_id,</if>
             <if test="createTime != null">create_time,</if>
+            <if test="status != null and status != ''">status,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="commentId != null">#{commentId},</if>
@@ -69,6 +73,7 @@ select comment_id, content, blog_id, user_id, create_time from comment
             <if test="blogId != null and blogId != ''">#{blogId},</if>
             <if test="userId != null">#{userId},</if>
             <if test="createTime != null">#{createTime},</if>
+            <if test="status != null and status != ''">#{status},</if>
          </trim>
     </insert>
 
@@ -79,6 +84,7 @@ select comment_id, content, blog_id, user_id, create_time from comment
             <if test="blogId != null and blogId != ''">blog_id = #{blogId},</if>
             <if test="userId != null">user_id = #{userId},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
         </trim>
         where comment_id = #{commentId}
     </update>

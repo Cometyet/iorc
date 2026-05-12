@@ -35,6 +35,15 @@ export function updateBlog(data) {
   })
 }
 
+// 修改博客状态(审核通过/屏蔽)
+export function changeBlogStatus(data) {
+  return request({
+    url: '/iorc/blog/changeStatus',
+    method: 'put',
+    data: data
+  })
+}
+
 // 删除博客
 export function delBlog(blogId) {
   return request({

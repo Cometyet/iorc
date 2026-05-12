@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.xiem.system.general.utils.DateUtils;
 import com.xiem.system.general.utils.uuid.IdUtils;
+import com.xiem.system.general.utils.SensitiveWordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.xiem.iorc.mapper.CommentMapper;
@@ -66,6 +67,11 @@ public class CommentServiceImpl implements ICommentService
     @Override
     public int insertComment(Comment comment)
     {
+        if (SensitiveWordUtil.containsSensitiveWord(comment.getContent())) {
+            comment.setStatus("1");
+        } else {
+            comment.setStatus("0");
+        }
         comment.setCreateTime(DateUtils.getNowDate());
         comment.setCommentId(IdUtils.fastSimpleUUID());
         comment.setUserId(getUserId());
@@ -116,6 +122,9 @@ public class CommentServiceImpl implements ICommentService
     @Override
     public int updateComment(Comment comment)
     {
+        if (SensitiveWordUtil.containsSensitiveWord(comment.getContent())) {
+            comment.setStatus("1");
+        }
         return commentMapper.updateComment(comment);
     }
 
